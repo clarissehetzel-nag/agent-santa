@@ -31,9 +31,12 @@ export function useLiveFeed(enabled, { fetchFn, pollMs = POLL_MS } = {}) {
 export function LiveMarker({ position }) {
   const { x, y } = project(position.lat, position.lng);
   return (
-    <circle className="marker marker-live" cx={x} cy={y} r="7" fill="#e53935" stroke="#fff" strokeWidth="2">
+    <g className="marker marker-live" role="img" aria-label={`Santa (live): ${position.name}`}>
       <title>{`Santa (live): ${position.name}`}</title>
-    </circle>
+      <circle className="live-pulse" cx={x} cy={y} r="10" fill="#ff5a5f" fillOpacity="0.35" />
+      <circle cx={x} cy={y} r="6" fill="#ff3b3f" stroke="#fff" strokeWidth="2" />
+      <path d={`M${x - 4} ${y - 1.5}L${x} ${y - 9}L${x + 4} ${y - 1.5}Z`} fill="#fff" />
+    </g>
   );
 }
 
