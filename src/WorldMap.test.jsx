@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import WorldMap, { project, MAP_WIDTH, MAP_HEIGHT } from './WorldMap.jsx';
+
+afterEach(cleanup);
 
 describe('WorldMap', () => {
   it('renders an accessible map with continent outlines', () => {
