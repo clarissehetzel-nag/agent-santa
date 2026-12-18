@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import WorldMap from './WorldMap.jsx';
 import { loadRoute } from './route.js';
 import { StopList, StopMarkers } from './RouteView.jsx';
+import { LiveMarker, LivePanel, useLiveFeed } from './LiveView.jsx';
 
 const SOURCE_URL = 'https://github.com/google/santa-tracker-web/blob/main/static/scenes/routedev/README.md';
 
@@ -16,8 +17,10 @@ function SourceLine({ route }) {
   return <p className="route-source">Route: offline demo fixture (Google route unavailable).</p>;
 }
 
-export default function App({ loader = loadRoute }) {
+export default function App({ loader = loadRoute, liveFetch }) {
   const [route, setRoute] = useState(null);
+  const [live, setLive] = useState(() => new URLSearchParams(window.location.search).get('source') === 'live');
+  const liveState = useLiveFeed(live, { fetchFn: liveFetch });
 
   useEffect(() => {
     let cancelled = false;
@@ -32,7 +35,16 @@ export default function App({ loader = loadRoute }) {
   return (
     <main>
       <h1>Where's Santa?</h1>
-      <WorldMap>{route && <StopMarkers stops={route.stops} />}</WorldMap>
+      <p>
+        <button type="button" onClick={() => setLive((v) => !v)}>
+          {live ? 'Switch to route demo' : 'Switch to live feed'}
+        </button>
+      </p>
+      <WorldMap>
+        {route && <StopMarkers stops={route.stops} />}
+        {live && liveState?.ok && <LiveMarker position={liveState.position} />}
+      </WorldMap>
+      {live && <LivePanel state={liveState} />}
       {route ? (
         <>
           <SourceLine route={route} />
