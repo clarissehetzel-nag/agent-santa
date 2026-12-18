@@ -1,0 +1,74 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: #07122a;
+  color: #eaf1ff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+a {
+  color: #ffd166;
+}
+
+button {
+  background: #ffd166;
+  color: #1a1200;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.world-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid #2b4a7e;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.live-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: live-pulse 2s ease-out infinite;
+}
+
+@keyframes live-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-pulse {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 0.5rem;
+  }
+}

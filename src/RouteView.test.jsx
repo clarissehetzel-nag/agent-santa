@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { StopList, StopMarkers, formatArrival, stopLabel } from './RouteView.jsx';
+import { StopList, StopMarkers, formatArrival, routePath, stopLabel } from './RouteView.jsx';
 import WorldMap from './WorldMap.jsx';
 
 afterEach(cleanup);
@@ -52,11 +52,36 @@ describe('StopMarkers', () => {
         <StopMarkers stops={stops} />
       </WorldMap>,
     );
-    const markers = container.querySelectorAll('circle.marker');
+    const markers = container.querySelectorAll('g.marker');
     expect(markers).toHaveLength(4);
     expect(markers[0].classList.contains('marker-start')).toBe(true);
     expect(markers[3].classList.contains('marker-end')).toBe(true);
-    expect(markers[1].getAttribute('fill')).not.toBe(markers[0].getAttribute('fill'));
-    expect(markers[1].getAttribute('fill')).not.toBe(markers[3].getAttribute('fill'));
+    expect(markers[0].getAttribute('aria-label')).toBe('Start: Alpha');
+    expect(markers[3].getAttribute('aria-label')).toBe('End: Delta');
+    expect(markers[3].querySelector('polygon')).not.toBeNull();
+    expect(markers[1].querySelector('polygon')).toBeNull();
+  });
+
+  it('draws a dashed route line through the stops in order', () => {
+    const { container } = render(
+      <WorldMap>
+        <StopMarkers stops={stops} />
+      </WorldMap>,
+    );
+    const line = container.querySelector('path.route-line');
+    expect(line.getAttribute('stroke-dasharray')).toBeTruthy();
+    expect(line.getAttribute('d').match(/[ML]/g)).toHaveLength(4);
+  });
+});
+
+describe('routePath', () => {
+  it('starts a new sub-path when crossing the antimeridian', () => {
+    const d = routePath([
+      { lat: 0, lng: 170 },
+      { lat: 0, lng: -170 },
+      { lat: 0, lng: -160 },
+    ]);
+    expect(d.match(/M/g)).toHaveLength(2);
+    expect(d.match(/L/g)).toHaveLength(1);
   });
 });
